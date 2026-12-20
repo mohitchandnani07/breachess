@@ -939,7 +939,10 @@ router.post(
       riskLevel,
       riskScore: warnings.length * 25,
       summary,
-      details: { aCount: aRecords?.length || 0, mxCount: mxRecords?.length || 0, spfPresent: Boolean(spfRecord), dmarcPresent: Boolean(dmarcRecord) },
+      details: {
+        aCount: Array.isArray(aRecords) ? aRecords.length : 0,
+        mxCount: Array.isArray(mxRecords) ? mxRecords.length : 0,
+      },
       recommendations,
       source: 'node-dns',
     });
