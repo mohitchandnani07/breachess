@@ -894,11 +894,11 @@ router.post(
       selector ? safeResolve(() => dns.resolveTxt(`${selector}._domainkey.${domain}`)) : Promise.resolve(null),
     ]);
 
-    const txtRecords = (txtRaw || []).map((chunks) => chunks.join(''));
+    const txtRecords = (txtRaw || []).map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks)));
     const spfRecord = txtRecords.find((r) => r.toLowerCase().startsWith('v=spf1')) || null;
-    const dmarcRecords = (dmarcRaw || []).map((chunks) => chunks.join(''));
+    const dmarcRecords = (dmarcRaw || []).map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks)));
     const dmarcRecord = dmarcRecords.find((r) => r.toLowerCase().startsWith('v=dmarc1')) || null;
-    const dkimRecord = dkimRaw ? dkimRaw.map((chunks) => chunks.join('')).join(' ') : null;
+    const dkimRecord = dkimRaw ? dkimRaw.map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks))).join(' ') : null;
 
     const warnings: string[] = [];
     const recommendations: string[] = [];
@@ -956,7 +956,9 @@ router.post(
         records: {
           A: aRecords || [],
           AAAA: aaaaRecords || [],
-          MX: (mxRecords || []).sort((a, b) => a.priority - b.priority),
+         MX: (Array.isArray(mxRecords) ? [...mxRecords] : []).sort(
+  (a: any, b: any) => (a?.priority ?? 0) - (b?.priority ?? 0)
+),
           NS: nsRecords || [],
           TXT: txtRecords,
         },
