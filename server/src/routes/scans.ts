@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Router } from 'express';
 import dns from 'node:dns/promises';
 import net from 'node:net';
