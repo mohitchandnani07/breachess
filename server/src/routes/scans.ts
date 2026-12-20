@@ -894,11 +894,17 @@ router.post(
       selector ? safeResolve(() => dns.resolveTxt(`${selector}._domainkey.${domain}`)) : Promise.resolve(null),
     ]);
 
-    const txtRecords = (txtRaw || []).map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks)));
-    const spfRecord = txtRecords.find((r) => r.toLowerCase().startsWith('v=spf1')) || null;
-    const dmarcRecords = (dmarcRaw || []).map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks)));
-    const dmarcRecord = dmarcRecords.find((r) => r.toLowerCase().startsWith('v=dmarc1')) || null;
-    const dkimRecord = dkimRaw ? dkimRaw.map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks))).join(' ') : null;
+    const txtRecords = (Array.isArray(txtRaw) ? txtRaw : []).map((chunks: any) =>
+    Array.isArray(chunks) ? chunks.join('') : String(chunks)
+    );
+    const spfRecord = txtRecords.find((r: string) => r.toLowerCase().startsWith('v=spf1')) || null;
+    const dmarcRecords = (Array.isArray(dmarcRaw) ? dmarcRaw : []).map((chunks: any) =>
+    Array.isArray(chunks) ? chunks.join('') : String(chunks)
+    );
+    const dmarcRecord = dmarcRecords.find((r: string) => r.toLowerCase().startsWith('v=dmarc1')) || null;
+    const dkimRecord = Array.isArray(dkimRaw)
+    ? dkimRaw.map((chunks: any) => (Array.isArray(chunks) ? chunks.join('') : String(chunks))).join(' ')
+    : null;
 
     const warnings: string[] = [];
     const recommendations: string[] = [];
